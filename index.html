@@ -79,10 +79,10 @@
 
 <script>
     // Инициализация Supabase
-    // ВНИМАНИЕ: Переменная названа supabaseClient, чтобы избежать конфликта имен (ошибка "Identifier has already been declared").
-    // Убедитесь, что в HTML нет другой строки с объявлением переменной supabase.
+    // ВНИМАНИЕ: Переменная названа supabaseClient, чтобы избежать ошибки "Identifier has already been declared".
+    // CDN-скрипт загружает глобальный объект supabase, и если мы объявим const supabase = ..., возникнет конфликт имен.
     
-    // Используем ваши ключи из Supabase:
+    // Используем ваши ключи из Supabase, но через новый объект supabaseClient:
     const supabaseClient = supabase.createClient(
         'https://ouvygdnoxcjycrzwpotq.supabase.co', 
         'sb_publishable_Q-q3TiynRaSBCQO9FNdYHw_b0D3NGZh'
