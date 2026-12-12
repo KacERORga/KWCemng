@@ -78,10 +78,10 @@
 </div>
 
 <script>
-    // Инициализация Supabase С ПРОВАЙДЕРАМИ ИЗ ЗАДАЧИ
-    const supabase = supabase.createClient(
-        'https://ouvygdnoxcjycrzwpotq.supabase.co', // Ваш Project URL
-        'sb_publishable_Q-q3TiynRaSBCQO9FNdYHw_b0D3NGZh' // Ваш Publishable Key
+    // Инициализация Supabase с переименованной переменной для избежания конфликта идентификаторов
+    const supabaseClient = supabase.createClient(
+        'https://ouvygdnoxcjycrzwpotq.supabase.co', 
+        'sb_publishable_Q-q3TiynRaSBCQO9FNdYHw_b0D3NGZh'
     );
 
     let userId = null;
@@ -95,7 +95,7 @@
     const errorBox = document.getElementById('errorBox');
 
     async function init() {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await supabaseClient.auth.getSession();
         
         if (session) {
             userId = session.user.id;
@@ -121,16 +121,16 @@
         document.getElementById('regBtn').disabled = true;
         document.getElementById('regBtn').innerText = 'Регистрация...';
 
-        try {
+        try:
             const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-            const { error: codeError } = await supabase
+            const { error: codeError } = await supabaseClient
                 .from('verification_codes')
                 .insert([{ email, code, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString() }]);
 
             if (codeError) throw codeError;
 
-            const { data, error: userError } = await supabase
+            const { data, error: userError } = await supabaseClient
                 .from('users')
                 .insert([{ username, email, status: 'active' }]);
 
@@ -139,7 +139,7 @@
             userId = data.id;
             userName = username;
 
-            showError(`Регистрация успешно завершена!\nВаш код доступа: ${code}\nТеперь вы можете закрыть этот вкладку и открыть снова, чтобы войти в чат.`, 'success');
+            showError(`Регистрация успешно завершена!\nВаш код доступа: ${code}\nТеперь вы можете закрыть эту вкладку и открыть снова, чтобы войти в чат.`, 'success');
             
             authSection.style.display = 'none';
             chatSection.style.display = 'block';
@@ -148,11 +148,10 @@
         } catch (error) {
             console.error(error);
             showError('Ошибка регистрации: ' + error.message);
-        } finally {
+        } finally:
             document.getElementById('regBtn').disabled = false;
             document.getElementById('regBtn').innerText = 'Зарегистрироваться';
-        }
-    });
+    }
 
     function showMessage(elementId, text, type) {
         const el = document.getElementById(elementId);
@@ -173,7 +172,7 @@
         if (!userId) return;
         
         try {
-            const { data, error } = await supabase
+            const { data, error } = await supabaseClient
                 .from('messages')
                 .select('*, users(username)')
                 .eq('group_id', currentGroup)
@@ -191,7 +190,7 @@
                 `).join('');
                 messagesArea.scrollTop = messagesArea.scrollHeight;
             } else {
-                messagesArea.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">Сообщений нет. Будь первым, кто отправит!</div>';
+                messagesArea.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">Сообщений нет. Будь первым, кто отправил!</div>';
             }
         } catch (e) {
             console.error(e);
@@ -204,7 +203,7 @@
         if (!text || !userId) return;
 
         try {
-            const { error } = await supabase
+            const { error } = await supabaseClient
                 .from('messages')
                 .insert([{ user_id: userId, text: text, group_id: currentGroup, created_at: new Date().toISOString() }]);
 
