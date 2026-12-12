@@ -79,12 +79,11 @@
 
 <script>
     // Инициализация Supabase
-    // ВНИМАНИЕ: Если у вас была ошибка "Identifier 'supabase' has already been declared",
-    // проверьте, нет ли в HTML еще одной строки с объявлением этой переменной.
-    // В этом коде мы используем глобальный объект supabase от CDN скрипта.
+    // ВНИМАНИЕ: Переменная названа supabaseClient, чтобы избежать конфликта имен (ошибка "Identifier has already been declared").
+    // Убедитесь, что в HTML нет другой строки с объявлением переменной supabase.
     
     // Используем ваши ключи из Supabase:
-    const supabase = supabase.createClient(
+    const supabaseClient = supabase.createClient(
         'https://ouvygdnoxcjycrzwpotq.supabase.co', 
         'sb_publishable_Q-q3TiynRaSBCQO9FNdYHw_b0D3NGZh'
     );
@@ -100,7 +99,7 @@
     const errorBox = document.getElementById('errorBox');
 
     async function init() {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await supabaseClient.auth.getSession();
         
         if (session) {
             userId = session.user.id;
@@ -127,16 +126,15 @@
         document.getElementById('regBtn').innerText = 'Регистрация...';
 
         try {
-            // JavaScript синтаксис: try { ... } catch (error) { ... } finally { ... }
             const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-            const { error: codeError } = await supabase
+            const { error: codeError } = await supabaseClient
                 .from('verification_codes')
                 .insert([{ email, code, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString() }]);
 
             if (codeError) throw codeError;
 
-            const { data, error: userError } = await supabase
+            const { data, error: userError } = await supabaseClient
                 .from('users')
                 .insert([{ username, email, status: 'active' }]);
 
@@ -155,7 +153,6 @@
             console.error(error);
             showError('Ошибка регистрации: ' + error.message);
         } finally {
-            // ИСПРАВЛЕНО: Синтаксис finally должен использоваться с фигурными скобками {}
             document.getElementById('regBtn').disabled = false;
             document.getElementById('regBtn').innerText = 'Зарегистрироваться';
         }
@@ -180,7 +177,7 @@
         if (!userId) return;
         
         try {
-            const { data, error } = await supabase
+            const { data, error } = await supabaseClient
                 .from('messages')
                 .select('*, users(username)')
                 .eq('group_id', currentGroup)
@@ -211,7 +208,7 @@
         if (!text || !userId) return;
 
         try {
-            const { error } = await supabase
+            const { error } = await supabaseClient
                 .from('messages')
                 .insert([{ user_id: userId, text: text, group_id: currentGroup, created_at: new Date().toISOString() }]);
 
